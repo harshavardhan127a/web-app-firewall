@@ -96,7 +96,7 @@ WHITELIST_PATHS = os.environ.get('WAF_WHITELIST_PATHS', '/health,/metrics').spli
 STORAGE_BACKEND = os.environ.get('WAF_STORAGE_BACKEND', 'sqlite')
 
 # SQLite database path
-SQLITE_DB_PATH = os.environ.get('WAF_SQLITE_DB_PATH', 
+SQLITE_DB_PATH = os.environ.get('WAF_SQLITE_DB_PATH',
                                 os.path.join(os.path.dirname(__file__), '..', 'data', 'waf.db'))
 
 # Redis settings (if using Redis)
@@ -108,7 +108,7 @@ REDIS_PASSWORD = os.environ.get('WAF_REDIS_PASSWORD', None)
 # =============================================================================
 # LOGGING SETTINGS
 # =============================================================================
-LOG_DIR = os.environ.get('WAF_LOG_DIR', 
+LOG_DIR = os.environ.get('WAF_LOG_DIR',
                          os.path.join(os.path.dirname(__file__), '..', 'logs'))
 LOG_FILE = os.path.join(LOG_DIR, 'waf_logs.txt')
 LOG_LEVEL = os.environ.get('WAF_LOG_LEVEL', 'INFO')
@@ -213,21 +213,21 @@ GEO_BLOCKING_ENABLED = os.environ.get('WAF_GEO_BLOCKING_ENABLED', 'False').lower
 # Countries to block (comma-separated ISO 3166-1 alpha-2 codes)
 # Example: 'CN,RU,KP,IR' to block China, Russia, North Korea, Iran
 GEO_BLOCKED_COUNTRIES = [
-    c.strip().upper() 
-    for c in os.environ.get('WAF_GEO_BLOCKED_COUNTRIES', '').split(',') 
+    c.strip().upper()
+    for c in os.environ.get('WAF_GEO_BLOCKED_COUNTRIES', '').split(',')
     if c.strip()
 ]
 
 # Countries to allow (if set, only these countries can access - allowlist mode)
 # Leave empty for blocklist mode
 GEO_ALLOWED_COUNTRIES = [
-    c.strip().upper() 
-    for c in os.environ.get('WAF_GEO_ALLOWED_COUNTRIES', '').split(',') 
+    c.strip().upper()
+    for c in os.environ.get('WAF_GEO_ALLOWED_COUNTRIES', '').split(',')
     if c.strip()
 ]
 
 # Path to IP geolocation database
-GEO_DB_PATH = os.environ.get('WAF_GEO_DB_PATH', 
+GEO_DB_PATH = os.environ.get('WAF_GEO_DB_PATH',
                               os.path.join(os.path.dirname(__file__), '..', 'data', 'ip2country.csv'))
 
 # =============================================================================

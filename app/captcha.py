@@ -24,11 +24,11 @@ class CaptchaChallenge:
     Simple math-based CAPTCHA challenge system
     No external dependencies required
     """
-    
+
     def __init__(self, storage, token_ttl: int = 300):
         """
         Initialize CAPTCHA challenge system
-        
+
         Args:
             storage: Storage backend for token persistence
             token_ttl: Token time-to-live in seconds (default: 5 minutes)
@@ -36,13 +36,13 @@ class CaptchaChallenge:
         self.storage = storage
         self.token_ttl = token_ttl
         self._challenges: Dict[str, ChallengeToken] = {}
-    
+
     def _generate_token(self) -> str:
         """Generate a unique token"""
         return hashlib.sha256(
             f"{time.time()}{random.random()}".encode()
         ).hexdigest()[:32]
-    
+
     def _generate_math_challenge(self) -> Tuple[str, str]:
         """
         Generate a simple math challenge
@@ -50,7 +50,7 @@ class CaptchaChallenge:
         """
         operators = ['+', '-', '*']
         op = random.choice(operators)
-        
+
         if op == '+':
             a, b = random.randint(1, 20), random.randint(1, 20)
             answer = a + b
@@ -60,10 +60,10 @@ class CaptchaChallenge:
         else:  # '*'
             a, b = random.randint(2, 10), random.randint(2, 10)
             answer = a * b
-        
+
         question = f"What is {a} {op} {b}?"
         return question, str(answer)
-    
+
     def create_challenge(self, ip: str) -> Tuple[str, str]:
         """
         Create a new challenge for an IP
@@ -71,7 +71,7 @@ class CaptchaChallenge:
         """
         token = self._generate_token()
         question, answer = self._generate_math_challenge()
-        
+
         self._challenges[token] = ChallengeToken(
             token=token,
             answer=answer,
@@ -79,9 +79,9 @@ class CaptchaChallenge:
             ip=ip,
             expires_at=time.time() + self.token_ttl
         )
-        
+
         return token, question
-    
+
     def verify_challenge(self, token: str, answer: str, ip: str) -> Tuple[bool, str]:
         """
         Verify a challenge response
@@ -89,18 +89,18 @@ class CaptchaChallenge:
         """
         if token not in self._challenges:
             return False, "Invalid or expired challenge"
-        
+
         challenge = self._challenges[token]
-        
+
         # Check expiration
         if time.time() > challenge.expires_at:
             del self._challenges[token]
             return False, "Challenge expired"
-        
+
         # Check IP match
         if challenge.ip != ip:
             return False, "IP mismatch"
-        
+
         # Check answer
         if answer.strip() == challenge.answer:
             # Success - remove challenge and mark IP as verified
@@ -108,7 +108,7 @@ class CaptchaChallenge:
             return True, "Challenge passed"
         else:
             return False, "Incorrect answer"
-    
+
     def cleanup_expired(self):
         """Remove expired challenges"""
         current_time = time.time()
@@ -118,11 +118,11 @@ class CaptchaChallenge:
         ]
         for token in expired:
             del self._challenges[token]
-    
+
     def get_challenge_html(self, token: str, question: str, error: str = None) -> str:
         """Generate HTML for challenge page"""
         error_html = f'<div class="error">{error}</div>' if error else ''
-        
+
         return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -227,18 +227,17 @@ class CaptchaChallenge:
         <div class="shield">🛡️</div>
         <h1>Security Challenge</h1>
         <p>Please complete this challenge to verify you're not a bot.</p>
-        
+
         {error_html}
-        
+
         <div class="question">{question}</div>
-        
+
         <form method="POST" action="">
             <input type="hidden" name="challenge_token" value="{token}">
-            <input type="text" name="challenge_answer" placeholder="Enter your answer" 
-                   required autofocus autocomplete="off">
+            <input type="text" name="challenge_answer" placeholder="Enter your answer" required autofocus autocomplete="off">
             <button type="submit">Verify</button>
         </form>
-        
+
         <p class="footer">Protected by Web Application Firewall</p>
     </div>
 </body>
@@ -250,14 +249,14 @@ class SuspicionTracker:
     Tracks suspicious activity to determine when to show CAPTCHA
     Uses a scoring system to avoid false positives
     """
-    
+
     # Suspicion score thresholds
     CAPTCHA_THRESHOLD = 50  # Show CAPTCHA at this score
     BLOCK_THRESHOLD = 100   # Block at this score
-    
+
     # Score decay (points removed per minute)
     SCORE_DECAY_RATE = 5
-    
+
     # Suspicion indicators and their scores
     INDICATORS = {
         'unusual_user_agent': 10,
@@ -269,10 +268,10 @@ class SuspicionTracker:
         'unusual_method': 15,
         'invalid_encoding': 20,
     }
-    
+
     def __init__(self):
         self._scores: Dict[str, Dict] = {}
-    
+
     def add_suspicion(self, ip: str, indicator: str) -> int:
         """
         Add suspicion score for an IP
@@ -280,10 +279,10 @@ class SuspicionTracker:
         """
         if ip not in self._scores:
             self._scores[ip] = {'score': 0, 'last_update': time.time(), 'indicators': []}
-        
+
         # Apply decay based on time since last update
         self._apply_decay(ip)
-        
+
         # Add new score
         points = self.INDICATORS.get(indicator, 10)
         self._scores[ip]['score'] += points
@@ -293,41 +292,41 @@ class SuspicionTracker:
             'time': time.time()
         })
         self._scores[ip]['last_update'] = time.time()
-        
+
         return self._scores[ip]['score']
-    
+
     def _apply_decay(self, ip: str):
         """Apply score decay based on time"""
         if ip not in self._scores:
             return
-        
+
         minutes_elapsed = (time.time() - self._scores[ip]['last_update']) / 60
         decay = int(minutes_elapsed * self.SCORE_DECAY_RATE)
-        
+
         self._scores[ip]['score'] = max(0, self._scores[ip]['score'] - decay)
         self._scores[ip]['last_update'] = time.time()
-    
+
     def get_score(self, ip: str) -> int:
         """Get current suspicion score for an IP"""
         if ip not in self._scores:
             return 0
         self._apply_decay(ip)
         return self._scores[ip]['score']
-    
+
     def should_challenge(self, ip: str) -> bool:
         """Check if IP should be shown CAPTCHA"""
         score = self.get_score(ip)
         return self.CAPTCHA_THRESHOLD <= score < self.BLOCK_THRESHOLD
-    
+
     def should_block(self, ip: str) -> bool:
         """Check if IP should be blocked"""
         return self.get_score(ip) >= self.BLOCK_THRESHOLD
-    
+
     def clear(self, ip: str):
         """Clear suspicion for an IP (after successful challenge)"""
         if ip in self._scores:
             del self._scores[ip]
-    
+
     def cleanup_expired(self, max_age_minutes: int = 60):
         """Remove old entries"""
         cutoff = time.time() - (max_age_minutes * 60)
@@ -342,7 +341,7 @@ class SuspicionTracker:
 # Track IPs that have passed challenges (session-like)
 class ChallengeSession:
     """Tracks IPs that have successfully passed challenges"""
-    
+
     def __init__(self, session_duration: int = 3600):
         """
         Args:
@@ -350,22 +349,22 @@ class ChallengeSession:
         """
         self.session_duration = session_duration
         self._verified: Dict[str, float] = {}
-    
+
     def mark_verified(self, ip: str):
         """Mark an IP as having passed the challenge"""
         self._verified[ip] = time.time() + self.session_duration
-    
+
     def is_verified(self, ip: str) -> bool:
         """Check if an IP has a valid challenge session"""
         if ip not in self._verified:
             return False
-        
+
         if time.time() > self._verified[ip]:
             del self._verified[ip]
             return False
-        
+
         return True
-    
+
     def cleanup_expired(self):
         """Remove expired sessions"""
         current_time = time.time()

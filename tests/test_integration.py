@@ -117,7 +117,7 @@ class TestMultiStageAttackSimulation:
         Stage 1: Scanner probing (should be caught by bot detection)
         Stage 2: SQL injection attempt (should be caught by rule detection)
         """
-        engine = WAFEngine(paranoia_level=2)
+        WAFEngine(paranoia_level=2)  # Initialize engine
         bot_detector = BehavioralBotDetector()
         ip = "attacker.ip"
 
@@ -255,7 +255,7 @@ class TestRuleManagerIntegration:
         }))
 
         rm = RuleManager(rules_path=str(rules_file))
-        ruleset = rm.load_rules()
+        rm.load_rules()
         # Should still load, but skip the invalid pattern
         patterns = rm.get_patterns("sql_injection")
         assert len(patterns) == 1  # Only the valid one
