@@ -143,7 +143,7 @@ if DASHBOARD_PASSWORD in _INSECURE_PASSWORDS:
     DASHBOARD_ENABLED = False
 else:
     # Show the default password reminder if using the default
-    if DASHBOARD_PASSWORD == 'waf-admin-2024':
+    if DASHBOARD_PASSWORD == 'admin':
         print("\n" + "=" * 60)
         print("  Dashboard Default Credentials:")
         print("    Username: admin")

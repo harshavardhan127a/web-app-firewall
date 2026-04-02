@@ -6,13 +6,12 @@ import sys
 import os
 import unittest
 import requests
-import time
-from typing import List, Tuple
+from typing import List
 
 # Add app directory to path for direct imports
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'app'))
 
-from waf_engine import WAFEngine, get_detection_result, DetectionResult
+from waf_engine import WAFEngine
 
 
 class TestWAFEngineDirectly(unittest.TestCase):

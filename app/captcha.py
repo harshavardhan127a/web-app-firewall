@@ -2,12 +2,10 @@
 CAPTCHA Challenge Module for WAF
 Provides challenge pages for suspicious but not definitively malicious requests
 """
-import os
 import time
 import random
-import string
 import hashlib
-from typing import Optional, Tuple, Dict
+from typing import Tuple, Dict
 from dataclasses import dataclass
 
 

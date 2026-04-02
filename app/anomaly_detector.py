@@ -21,10 +21,9 @@ Features extracted per request:
     - unique_char_count:    Number of distinct characters used
 """
 import math
-import time
 import threading
-from typing import Dict, List, Optional, Tuple, Any
-from dataclasses import dataclass, field
+from typing import Dict, Optional, Any
+from dataclasses import dataclass
 from collections import deque
 
 # Optional sklearn import

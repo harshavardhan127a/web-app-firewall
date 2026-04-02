@@ -31,7 +31,6 @@ import hmac
 import ipaddress
 import functools
 import threading
-import uuid
 
 from flask import Flask, request, Response, jsonify
 
@@ -44,26 +43,19 @@ from rate_limiter import AdaptiveRateLimiter
 from waf_engine import WAFEngine, get_all_signals
 from logger import (
     log_request, log_security_event, log_decision,
-    log_rule_reload, log_anomaly, generate_correlation_id,
+    log_rule_reload, generate_correlation_id,
 )
 from metrics import get_metrics
 from input_validator import validate_json_body, inspect_file_upload
-from risk_scorer import SEVERITY_WEIGHTS, get_pattern_confidence
 from bot_detector import BehavioralBotDetector
 from decision_engine import (
     DecisionEngine, Signal, SignalCategory, Action,
-    risk_signals_to_engine_signals, Decision,
+    risk_signals_to_engine_signals,
 )
-from anomaly_detector import create_anomaly_detector, extract_features
+from anomaly_detector import create_anomaly_detector
 from rule_manager import RuleManager
 from cache import get_verdict_cache
 from schema_validator import SchemaValidator
-from pipeline import (
-    WAFPipeline, RequestContext,
-    WhitelistStage, IPBlockStage, RateLimitStage,
-    RuleEngineStage, AnomalyStage, BehavioralStage,
-    DecisionStage, LoggingStage, ValidationStage as PipelineValidationStage,
-)
 
 # Initialize Flask app
 app = Flask(__name__)
@@ -340,7 +332,7 @@ def waf_check():
                 storage.log_request(client_ip, request.method, path, True, f"Geo: {geo_reason}")
                 metrics.record_request(blocked=True, attack_type="geo_block", severity="medium")
                 metrics.record_decision("block")
-                return Response(f"403 Forbidden - Access denied from your region", status=403)
+                return Response("403 Forbidden - Access denied from your region", status=403)
         except Exception as e:
             print(f"[WAF] Geo-blocking error: {e}")
 
@@ -629,7 +621,7 @@ def proxy(path):
         except req.RequestException as e:
             last_error = e
             log_request(request, blocked=True, reason=f"Upstream error: {e}")
-            storage.log_request(client_ip, request.method, request.path, True, f"Upstream error")
+            storage.log_request(client_ip, request.method, request.path, True, "Upstream error")
             return Response("502 Bad Gateway - Upstream Error", status=502)
 
     if last_error:

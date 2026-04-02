@@ -22,8 +22,7 @@ Detection signals:
 """
 import re
 import time
-from typing import Dict, Tuple, List, Set, Optional
-from collections import defaultdict
+from typing import Dict, Tuple, List
 
 
 # Sensitive endpoints for slow-attack tracking

@@ -33,7 +33,7 @@ import json
 import os
 import uuid
 from datetime import datetime, timezone
-from typing import Optional, Dict, Any
+from typing import Any
 
 # Import config - handle both direct and module import
 try:

@@ -34,7 +34,7 @@ Schema Format (subset of JSON Schema):
 import os
 import re
 import json
-from typing import List, Dict, Optional, Any, Tuple
+from typing import List, Dict, Any
 
 
 class ValidationError:

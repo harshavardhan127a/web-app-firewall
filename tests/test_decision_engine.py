@@ -4,13 +4,11 @@ Tests signal combination, threshold logic, cross-signal amplification
 """
 import sys
 import os
-import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'app'))
 
 from decision_engine import (
-    DecisionEngine, Signal, SignalCategory, Action, Decision,
-    CROSS_SIGNAL_AMPLIFICATION,
+    DecisionEngine, Signal, SignalCategory, Action,
 )
 
 

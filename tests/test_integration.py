@@ -14,11 +14,9 @@ from decision_engine import (
     DecisionEngine, Signal, SignalCategory, Action,
     risk_signals_to_engine_signals,
 )
-from anomaly_detector import StatisticalDetector, extract_features
 from bot_detector import BehavioralBotDetector
 from cache import VerdictCache
 from rule_manager import RuleManager
-from schema_validator import SchemaValidator
 
 
 class TestDetectionPipelineIntegration:
@@ -198,7 +196,6 @@ class TestRuleManagerIntegration:
         assert len(patterns) > 0
 
     def test_reload_detects_changes(self, rule_manager, tmp_path):
-        import json
         rules_file = tmp_path / "test_rules.json"
         # Write new rules
         rules_file.write_text(json.dumps({
@@ -218,7 +215,6 @@ class TestRuleManagerIntegration:
         assert success
 
     def test_rollback(self, rule_manager, tmp_path):
-        import json
 
         # Get initial version
         status1 = rule_manager.get_status()
@@ -246,7 +242,6 @@ class TestRuleManagerIntegration:
         assert status3["version"] == v1
 
     def test_invalid_regex_rejected(self, tmp_path):
-        import json
         rules_file = tmp_path / "bad_rules.json"
         rules_file.write_text(json.dumps({
             "version": "bad",
